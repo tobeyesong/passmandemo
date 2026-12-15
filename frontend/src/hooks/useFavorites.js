@@ -21,11 +21,14 @@ const readFavorites = () => {
   return new Set();
 };
 
-export const FavoritesProvider = ({ children }) => {
-  const [favorites, setFavorites] = useState(readFavorites);
+export const FavoritesProvider = ({ children, memoryOnly = false }) => {
+  const [favorites, setFavorites] = useState(() =>
+    memoryOnly ? new Set() : readFavorites()
+  );
   const [sessionOnly, setSessionOnly] = useState(false);
 
   useEffect(() => {
+    if (memoryOnly) return;
     const sync = (event) => {
       if (event.key === STORAGE_KEY || event.key === null) {
         setFavorites(readFavorites());
@@ -34,7 +37,7 @@ export const FavoritesProvider = ({ children }) => {
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [memoryOnly]);
 
   // Persist only a type and ID. Never copy a vault record into web storage.
   const toggle = (key, selected = !favorites.has(key)) => {
@@ -42,6 +45,7 @@ export const FavoritesProvider = ({ children }) => {
     if (selected) updated.add(key);
     else if (!updated.delete(key)) return;
     setFavorites(updated);
+    if (memoryOnly) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...updated]));
       setSessionOnly(false);

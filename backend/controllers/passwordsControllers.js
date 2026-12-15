@@ -7,7 +7,7 @@ import Password from "../models/passwordModel.js";
 // GET /api/passwords
 // private
 const getPasswords = asyncHandler(async (req, res) => {
-  const passwords = await Password.find({});
+  const passwords = await Password.find({}, { sitePassword: 0 }).lean();
   res.json(passwords);
 });
 

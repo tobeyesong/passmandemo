@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import Note from "../models/noteModel.js";
 import Password from "../models/passwordModel.js";
 import { updateNote, deleteNote } from "./notesController.js";
-import { updatePassword, deletePassword } from "./passwordsControllers.js";
+import {
+  getPasswords,
+  updatePassword,
+  deletePassword,
+} from "./passwordsControllers.js";
 
 const cases = [
   {
@@ -49,3 +53,14 @@ for (const { model, update, remove, fields } of cases) {
     });
   });
 }
+
+test("the list query excludes password values before loading results", async (t) => {
+  const rows = [{ _id: "seed", url: "demo.example" }];
+  const find = t.mock.method(Password, "find", () => ({
+    lean: async () => rows,
+  }));
+  const res = { json: t.mock.fn() };
+  await getPasswords({}, res, assert.fail);
+  assert.deepEqual(find.mock.calls[0].arguments, [{}, { sitePassword: 0 }]);
+  assert.equal(res.json.mock.calls[0].arguments[0], rows);
+});

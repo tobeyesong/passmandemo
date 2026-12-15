@@ -7,7 +7,7 @@ import Note from "../models/noteModel.js";
 // GET /api/notes
 // private
 const getNotes = asyncHandler(async (req, res) => {
-  const notes = await Note.find({});
+  const notes = await Note.find({}).lean();
   res.json(notes);
 });
 

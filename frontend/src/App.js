@@ -23,6 +23,7 @@ import DeleteNoteModal from "./components/modal/DeleteNoteModal";
 import EditNoteModal from "./components/modal/EditNoteModal";
 
 import SearchScreen from "./components/screens/SearchScreen";
+import TourScreen from "./components/screens/TourScreen";
 
 //Toastify
 import { ToastContainer } from "react-toastify";
@@ -101,15 +102,25 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => {
-  return (
-    <Router>
-      <ToastContainer className='' autoClose={3500} />
-      <FavoritesProvider>
-        <AppRoutes />
-      </FavoritesProvider>
-    </Router>
-  );
-};
+export const VaultRoutes = () => (
+  <Routes>
+    <Route path='/tour' element={<TourScreen />} />
+    <Route
+      path='*'
+      element={
+        <FavoritesProvider>
+          <AppRoutes />
+        </FavoritesProvider>
+      }
+    />
+  </Routes>
+);
+
+const App = () => (
+  <Router>
+    <ToastContainer className='' autoClose={3500} />
+    <VaultRoutes />
+  </Router>
+);
 
 export default App;

@@ -177,6 +177,9 @@ const SearchScreen = ({ favoritesOnly = false }) => {
                     }}>
                     Retry
                   </button>
+                  <AppSecondaryLink to='/tour' className='ml-2'>
+                    Try the sample vault
+                  </AppSecondaryLink>
                 </div>
               ) : (
                 <>
@@ -261,15 +264,17 @@ const SearchScreen = ({ favoritesOnly = false }) => {
                           noStars
                             ? "Use the star on any login or note to add your first favorite."
                             : empty
-                            ? "Add a fictional login or note to try search."
+                            ? "Explore fictional entries and try favorites in the sample vault."
                             : "Try a shorter phrase or switch the item type."
                         }
                       />
                       {empty ? (
                         <AppSecondaryLink
-                          to={noStars ? "/search" : "/dashboard"}
+                          to={noStars ? "/search" : "/tour"}
                           className='mt-4'>
-                          {noStars ? "Explore the vault" : "Back to dashboard"}
+                          {noStars
+                            ? "Explore the vault"
+                            : "Try the sample vault"}
                         </AppSecondaryLink>
                       ) : (
                         <button

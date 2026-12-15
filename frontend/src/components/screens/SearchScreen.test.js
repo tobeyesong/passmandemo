@@ -2,11 +2,13 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { fireEvent, screen } from "@testing-library/dom";
 import "@testing-library/jest-dom";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { FavoritesProvider } from "../../hooks/useFavorites";
-import { useNotesQuery } from "../../hooks/useNotes";
-import { usePasswordsQuery } from "../../hooks/usePasswords";
-import SearchScreen from "./SearchScreen";
+import { MemoryRouter } from "react-router-dom";
+import { useNotesQuery, useDeleteNoteMutation } from "../../hooks/useNotes";
+import {
+  usePasswordsQuery,
+  useDeletePasswordMutation,
+} from "../../hooks/usePasswords";
+import { VaultRoutes } from "../../App";
 
 jest.mock("../../hooks/useNotes");
 jest.mock("../../hooks/usePasswords");
@@ -16,6 +18,7 @@ let host;
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
+  jest.clearAllMocks();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -48,15 +51,7 @@ const renderView = (page = "/search") => {
       <MemoryRouter
         initialEntries={[page]}
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <FavoritesProvider>
-          <Routes>
-            <Route path='/search' element={<SearchScreen key='all' />} />
-            <Route
-              path='/favorites'
-              element={<SearchScreen key='stars' favoritesOnly />}
-            />
-          </Routes>
-        </FavoritesProvider>
+        <VaultRoutes />
       </MemoryRouter>
     );
   });
@@ -142,4 +137,77 @@ test("loads the next page of results on demand", () => {
   expect(screen.getAllByRole("article")).toHaveLength(24);
   click("Show 3 more");
   expect(screen.getAllByRole("article")).toHaveLength(27);
+});
+
+test("tour demonstrates real ranking, multi-field queries and accent folding", () => {
+  renderView("/tour");
+  expect(screen.getByRole("status")).toHaveTextContent("4 results");
+  expect(
+    screen.getAllByRole("heading", { level: 2 }).map((item) => item.textContent)
+  ).toEqual([
+    "Studio",
+    "studio.example",
+    "archive.example",
+    "Launch checklist",
+  ]);
+  expect(screen.getByText("Exact title")).toBeVisible();
+  expect(screen.getByText("Site prefix")).toBeVisible();
+  click("studio maya");
+  expect(screen.getByRole("status")).toHaveTextContent("1 result");
+  expect(screen.getByText("studio.example")).toBeVisible();
+  click("cafe");
+  expect(screen.getByText("Café stops")).toBeVisible();
+  click("All items");
+  expect(screen.getByRole("status")).toHaveTextContent("6 results");
+});
+
+test("tour uses only sample data and leaves saved favorites untouched", () => {
+  const key = "passman.favorites.v1";
+  window.localStorage.setItem(key, '["password:1"]');
+  renderView("/tour");
+  click("Favorite Studio");
+  click("Favorites (1)");
+  expect(screen.getByRole("status")).toHaveTextContent("1 result");
+  expect(screen.getByText("Studio")).toBeVisible();
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(usePasswordsQuery).not.toHaveBeenCalled();
+  expect(useNotesQuery).not.toHaveBeenCalled();
+  expect(window.localStorage.getItem(key)).toBe('["password:1"]');
+
+  act(() => {
+    fireEvent.click(screen.getByText("Open shared demo"));
+  });
+  expect(screen.getByText("Favorites (1)")).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Favorite site.example" })
+  ).toHaveAttribute("aria-pressed", "true");
+  act(() => {
+    fireEvent.click(screen.getByText("Try the sample vault"));
+  });
+  expect(screen.getByText("Favorites (0)")).toBeVisible();
+});
+
+test.each([
+  ["/note/1/delete", useDeleteNoteMutation],
+  ["/password/1/delete", useDeletePasswordMutation],
+])("failed deletion on %s stays visible and retryable", (path, useMutation) => {
+  const mutate = jest.fn();
+  useMutation.mockReturnValue({ mutate, isError: true });
+  renderView(path);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Could not confirm deletion"
+  );
+  click("Delete");
+  expect(mutate).toHaveBeenCalledWith("1", { onSuccess: expect.any(Function) });
+  expect(screen.getByRole("dialog")).toBeVisible();
+});
+
+test("a failed query offers the independent sample tour", () => {
+  useNotesQuery.mockReturnValue({ error: new Error("Unavailable") });
+  renderView();
+  act(() => {
+    fireEvent.click(screen.getByText("Try the sample vault"));
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("4 results");
 });

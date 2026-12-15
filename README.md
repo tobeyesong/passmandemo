@@ -15,7 +15,11 @@ PassMan Demo is a design-focused password vault MVP with a React frontend and an
 
 ## Try the demo
 
-Use fictional data only. PassMan is a shared portfolio demo.
+[Explore a sample vault](https://passmandemo.herokuapp.com/tour) without setting up a database. The tour uses the same ranked search and favorite controls as the main app. Its fictional records and stars stay in memory. Select **studio** to compare an exact title with a site prefix and a note body match, or **cafe** to try accent-insensitive search.
+
+Use fictional data only. PassMan is a shared portfolio demo. The editable workspace has no per-user isolation. Anyone using it can open and modify its sample entries. It is unsuitable for storing real credentials.
+
+The production server serves the tour even when MongoDB is unavailable. Shared API requests return a temporary 503 response until the connection is ready. If a database is configured, initial connection failures retry with a delay that doubles from five seconds to one minute.
 
 1. Star a login and a note. Open **Favorites** from the dashboard or sidebar to see them together.
 2. Press **Ctrl+K** or **⌘K** to search all items. Try a site and username together. Use the type buttons to narrow results and **Escape** to clear them.

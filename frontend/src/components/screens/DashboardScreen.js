@@ -1,7 +1,7 @@
 /** @format */
 
 import React from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   FingerPrintIcon,
   PaperClipIcon,
@@ -53,7 +53,9 @@ const DashboardScreen = () => {
   ];
 
   return (
-    <div className='relative flex h-screen overflow-hidden' style={appPageStyle}>
+    <div
+      className='relative flex h-screen overflow-hidden'
+      style={appPageStyle}>
       <AppBackdrop />
       <div className='relative z-10 flex flex-1 overflow-hidden'>
         <Sidebar isCollapsed={isSidebarCollapsed} />
@@ -96,23 +98,34 @@ const DashboardScreen = () => {
                     Review Notes
                   </AppSecondaryLink>
                   <AppSecondaryLink to='/favorites' tone='hero'>
-                    <StarIcon className='h-5 w-5 text-amber-200' aria-hidden='true' />
-                    Favorites {passwordsLoading || notesLoading ? "" : `(${favoriteCount})`}
+                    <StarIcon
+                      className='h-5 w-5 text-amber-200'
+                      aria-hidden='true'
+                    />
+                    Favorites{" "}
+                    {passwordsLoading || notesLoading
+                      ? ""
+                      : `(${favoriteCount})`}
                   </AppSecondaryLink>
                 </div>
                 <p className='mt-4 max-w-2xl text-sm leading-6 text-white/[0.62]'>
-                  This is a shared demo. Use fictional data only.
+                  This is a shared demo. Use fictional data only.{" "}
+                  <Link
+                    to='/tour'
+                    className='font-semibold text-white underline underline-offset-4 hover:text-amber-200'>
+                    Try the sample vault
+                  </Link>
                 </p>
                 <div className='mt-7 flex flex-wrap gap-3'>
                   {heroHighlights.map((item) => (
                     <div
                       key={item.label}
                       className='inline-flex min-w-[13rem] items-center gap-3 rounded-full bg-white/10 px-4 py-3 ring-1 ring-white/[0.12]'>
-                      <span className='flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white'>
+                      <span className='bg-white/12 flex h-10 w-10 items-center justify-center rounded-full text-white'>
                         <item.icon className='h-5 w-5' aria-hidden='true' />
                       </span>
                       <span className='min-w-0'>
-                        <span className='block text-[10px] font-semibold uppercase tracking-[0.28em] text-white/56'>
+                        <span className='text-white/56 block text-[10px] font-semibold uppercase tracking-[0.28em]'>
                           {item.label}
                         </span>
                         <span className='block truncate text-sm font-semibold text-white'>

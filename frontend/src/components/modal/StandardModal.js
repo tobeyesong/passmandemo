@@ -5,6 +5,7 @@ import { ExclamationIcon } from "@heroicons/react/outline";
 import ModalShell from "./ModalShell";
 import {
   ModalHeader,
+  ModalErrorNotice,
   ModalSurface,
   modalActionRowClassName,
   modalInsetStyle,
@@ -17,6 +18,7 @@ export default function Modal({
   title,
   content,
   actions,
+  error,
 }) {
   return (
     <ModalShell onClose={onClose} maxWidth='max-w-2xl'>
@@ -43,6 +45,11 @@ export default function Modal({
             </div>
           </div>
 
+          {error && (
+            <div role='alert'>
+              <ModalErrorNotice message={error} />
+            </div>
+          )}
           <div className={modalActionRowClassName}>{actions}</div>
         </ModalSurface>
       </div>

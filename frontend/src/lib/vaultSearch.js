@@ -22,6 +22,9 @@ export const indexVault = (passwords, notes) => [
   })),
 ];
 
+const queryTerms = (query) =>
+  normalize(query).trim().split(/\s+/).filter(Boolean);
+
 const scoreTerm = (fields, term) => {
   if (fields[0] === term) return 8;
   if (fields[0].startsWith(term)) return 5;
@@ -29,8 +32,25 @@ const scoreTerm = (fields, term) => {
   return fields.some((field) => field.includes(term)) ? 1 : 0;
 };
 
+// For an already matched entry, show which fields contributed to its rank.
+export const matchReasons = ({ type, fields }, query) => {
+  const names =
+    type === "note" ? ["Title", "Note text"] : ["Site", "Username", "Notes"];
+  const reasons = queryTerms(query).map((term) => {
+    switch (scoreTerm(fields, term)) {
+      case 8:
+        return "Exact " + names[0].toLowerCase();
+      case 5:
+        return names[0] + " prefix";
+      default:
+        return names[fields.findIndex((field) => field.includes(term))];
+    }
+  });
+  return [...new Set(reasons)].join(" + ");
+};
+
 export const searchVault = (entries, query, favorites, favoritesOnly) => {
-  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const terms = queryTerms(query);
   const matches = [];
   for (const entry of entries) {
     const starred = favorites.has(entry.key);
