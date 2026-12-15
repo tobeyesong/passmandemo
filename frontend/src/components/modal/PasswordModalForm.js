@@ -6,7 +6,6 @@ import { ClipboardCheckIcon, ClipboardCopyIcon } from "@heroicons/react/outline"
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/solid";
 import { toast } from "react-toastify";
 import { OnChange } from "../forms/OnChange";
-import PasswordMeter from "../misc/PasswordMeter";
 import ModalShell from "./ModalShell";
 import {
   ModalErrorNotice,
@@ -21,6 +20,17 @@ import {
   modalPrimaryButtonStyle,
   modalSecondaryButtonClassName,
 } from "./modalTheme";
+
+// The strength library has a large dictionary. Load it only while editing.
+const PasswordMeter = React.lazy(() =>
+  import("../misc/PasswordMeter").catch(() => ({
+    default: () => (
+      <p role='status' className='text-sm text-slate-600'>
+        Strength preview unavailable. Reload the page to retry.
+      </p>
+    ),
+  }))
+);
 
 const required = (value) => (value ? undefined : "Required");
 
@@ -105,7 +115,7 @@ const PasswordModalForm = ({
                 <ModalSection
                   eyebrow='Primary Fields'
                   title='Core access details'
-                  description='Start with the site and login details you will need most often.'>
+                  description='This is a shared demo. Use fictional login details only.'>
                   <div className='space-y-5'>
                     <Field
                       name='url'
@@ -205,7 +215,11 @@ const PasswordModalForm = ({
                               )}
                             </button>
                           </div>
-                          {target ? <PasswordMeter target={target} /> : null}
+                          {target && (
+                            <React.Suspense fallback={<p role='status'>Loading strength preview…</p>}>
+                              <PasswordMeter target={target} />
+                            </React.Suspense>
+                          )}
                         </ModalField>
                       )}
                     </Field>

@@ -9,7 +9,19 @@ PassMan Demo is a design-focused password vault MVP with a React frontend and an
 - Route-backed modals for add, edit, and destructive confirmation states
 - Deterministic `demo` and `stress` seed modes for portfolio screenshots and scale testing
 - Website logos powered by `logo.dev` when available, with graceful fallbacks
-- Algolia-backed search with dedicated empty states for no-match queries
+- Ranked, multi-word search across logins and notes with type filters and incremental rendering
+- Browser-local favorites shared across dashboard cards, collection views and search
+- A password strength meter that loads only when the editor needs it
+
+## Try the demo
+
+Use fictional data only. PassMan is a shared portfolio demo.
+
+1. Star a login and a note. Open **Favorites** from the dashboard or sidebar to see them together.
+2. Press **Ctrl+K** or **⌘K** to search all items. Try a site and username together. Use the type buttons to narrow results and **Escape** to clear them.
+3. Toggle **Comfortable** or **Compact** to change the cards, then edit a result in place.
+
+Search works in memory on the records fetched from the app API. It checks sites, usernames, attached notes, titles, and note bodies. It skips password values. The app no longer sends these records to a separate search index. Only item types and IDs are saved for favorites. When browser storage is unavailable, stars last until the page reloads.
 
 ## Screenshots
 
@@ -33,7 +45,7 @@ Notes follow the same system with larger reading surfaces, strong titles, and fa
 
 ### Search At Scale
 
-Search defaults to compact mode so larger result sets stay scannable. When a query returns no results, the UI falls back to dashed empty states instead of leaving large blank panels.
+Search defaults to compact mode and renders 24 results at a time. The screenshot below shows the previous layout.
 
 ![Search screenshot](docs/screenshots/search.png)
 
@@ -50,7 +62,9 @@ npm install
 Install the frontend dependencies:
 
 ```bash
-npm install --prefix frontend
+cd frontend
+npm install --legacy-peer-deps
+cd ..
 ```
 
 Add your backend environment variables in `.env`:
@@ -82,11 +96,11 @@ Starts the React frontend from the root workspace.
 
 ### `npm run verify`
 
-Runs the frontend test pass and then builds the frontend bundle.
+Runs API controller tests against mock records, checks frontend behavior, and builds the frontend bundle.
 
 ### `npm run build:frontend`
 
-Builds the frontend for production into `frontend/build`.
+Builds the frontend for production into `frontend/build`. The Heroku postbuild script serves the committed build, so include refreshed assets when shipping UI changes.
 
 ## Demo Data
 
@@ -139,6 +153,5 @@ Builds the frontend bundle.
 - Headless UI
 - Express
 - MongoDB with Mongoose
-- Algolia
 - Faker
 - zxcvbn

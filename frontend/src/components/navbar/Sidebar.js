@@ -2,26 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import { Transition } from "@headlessui/react";
-import {
-  HomeIcon,
-  FingerPrintIcon,
-  PaperClipIcon,
-} from "@heroicons/react/outline";
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  appSidebarStyle,
-  classNames,
-} from "../app/appTheme";
 
-const navigation = [
-  { name: "Dashboard", href: "/", icon: HomeIcon },
-  {
-    name: "Passwords",
-    href: "/passwords",
-    icon: FingerPrintIcon,
-  },
-  { name: "Notes", href: "/notes", icon: PaperClipIcon },
-];
+import { NavLink, useLocation } from "react-router-dom";
+import { appSidebarStyle, classNames } from "../app/appTheme";
+
+import navigation from "./navigation";
 
 const LABEL_REVEAL_DELAY_MS = 180;
 

@@ -1,6 +1,7 @@
 /** @format */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import useFavorites from "./useFavorites";
 import { toast } from "react-toastify";
 import {
   createPassword,
@@ -54,11 +55,13 @@ export const useUpdatePasswordMutation = () => {
 };
 
 export const useDeletePasswordMutation = () => {
+  const { toggle } = useFavorites();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deletePassword,
     onSuccess: (_, id) => {
+      toggle(`password:${id}`, false);
       queryClient.invalidateQueries({ queryKey: passwordKeys.all });
       queryClient.removeQueries({ queryKey: passwordKeys.detail(id) });
       toast.error("Password Deleted");

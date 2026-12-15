@@ -5,7 +5,9 @@ import { useLocation } from "react-router-dom";
 import {
   FingerPrintIcon,
   PaperClipIcon,
+  StarIcon,
 } from "@heroicons/react/outline";
+import useFavorites from "../../hooks/useFavorites";
 import Sidebar from "../navbar/Sidebar";
 import SearchBar from "../navbar/SearchBar";
 import PasswordContent from "../content/PasswordContent";
@@ -31,6 +33,10 @@ const DashboardScreen = () => {
   const { data: passwords = [], isLoading: passwordsLoading } =
     usePasswordsQuery();
   const { data: notes = [], isLoading: notesLoading } = useNotesQuery();
+  const { favorites } = useFavorites();
+  const favoriteCount =
+    passwords.filter((item) => favorites.has(`password:${item._id}`)).length +
+    notes.filter((item) => favorites.has(`note:${item._id}`)).length;
   const previewLimit = density === "compact" ? 6 : 4;
 
   const heroHighlights = [
@@ -69,15 +75,14 @@ const DashboardScreen = () => {
 
               <div className='relative mt-12 max-w-4xl sm:mt-16'>
                 <p className='text-[11px] font-semibold uppercase tracking-[0.34em] text-white/60'>
-                  Secure Workspace
+                  Demo workspace
                 </p>
                 <h1 className='mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl'>
-                  Keep passwords and private notes in one clear vault.
+                  Your vault, at a glance.
                 </h1>
                 <p className='mt-4 max-w-2xl text-sm leading-7 text-white/[0.72] sm:text-base'>
-                  Store logins, backup codes, and supporting details in one
-                  workspace so the next thing you need is easy to scan and fast
-                  to reopen.
+                  Star a login or note for quick access. Press Ctrl or ⌘ + K to
+                  search the whole vault.
                 </p>
                 <div className='mt-7 flex flex-wrap gap-3'>
                   <AppPrimaryLink
@@ -90,10 +95,13 @@ const DashboardScreen = () => {
                     <PaperClipIcon className='h-5 w-5' aria-hidden='true' />
                     Review Notes
                   </AppSecondaryLink>
+                  <AppSecondaryLink to='/favorites' tone='hero'>
+                    <StarIcon className='h-5 w-5 text-amber-200' aria-hidden='true' />
+                    Favorites {passwordsLoading || notesLoading ? "" : `(${favoriteCount})`}
+                  </AppSecondaryLink>
                 </div>
                 <p className='mt-4 max-w-2xl text-sm leading-6 text-white/[0.62]'>
-                  Start with a login, then keep the recovery steps and backup
-                  codes that belong with it nearby in notes.
+                  This is a shared demo. Use fictional data only.
                 </p>
                 <div className='mt-7 flex flex-wrap gap-3'>
                   {heroHighlights.map((item) => (

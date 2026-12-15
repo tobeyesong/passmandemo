@@ -46,7 +46,7 @@ const NoteModalForm = ({
                 <ModalSection
                   eyebrow='Context'
                   title='Name it so you can find it fast'
-                  description='Use a clear title, then keep the full note readable without crowding the writing area.'>
+                  description='This is a shared demo. Use fictional notes only.'>
                   <div className='grid gap-5'>
                     <Field
                       name='title'

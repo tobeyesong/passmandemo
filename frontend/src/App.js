@@ -5,8 +5,10 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 
+import { FavoritesProvider } from "./hooks/useFavorites";
 import DashboardScreen from "./components/screens/DashboardScreen";
 import PasswordsScreen from "./components/screens/PasswordScreen";
 import NotesScreen from "./components/screens/NoteScreen";
@@ -29,19 +31,51 @@ import "react-toastify/dist/ReactToastify.css";
 const AppRoutes = () => {
   const location = useLocation();
   const backgroundLocation = location.state?.backgroundLocation;
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    const openSearch = (event) => {
+      if (
+        event.key.toLowerCase() !== "k" ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        backgroundLocation ||
+        ![
+          "/",
+          "/dashboard",
+          "/passwords",
+          "/notes",
+          "/favorites",
+          "/search",
+        ].includes(location.pathname)
+      )
+        return;
+
+      event.preventDefault();
+      if (location.pathname === "/search") {
+        document.getElementById("vault-search")?.focus();
+      } else {
+        navigate("/search");
+      }
+    };
+    window.addEventListener("keydown", openSearch);
+    return () => window.removeEventListener("keydown", openSearch);
+  }, [backgroundLocation, location.pathname, navigate]);
 
   return (
     <React.Fragment>
       <Routes location={backgroundLocation || location}>
         <Route path='/' element={<DashboardScreen />} />
         <Route path='/dashboard' element={<DashboardScreen />} />
-        <Route path='/search' element={<SearchScreen />} />
+        <Route path='/search' element={<SearchScreen key='all' />} />
+        <Route
+          path='/favorites'
+          element={<SearchScreen key='favorites' favoritesOnly />}
+        />
         <Route path='/passwords' element={<PasswordsScreen />} />
         <Route path='/passwords/add' element={<AddPasswordModal />} />
-        <Route
-          path='/password/:id/delete'
-          element={<DeletePasswordModal />}
-        />
+        <Route path='/password/:id/delete' element={<DeletePasswordModal />} />
         <Route path='/password/:id/edit' element={<EditPasswordModal />} />
         <Route path='/add/note' element={<AddNoteModal />} />
         <Route path='/notes' element={<NotesScreen />} />
@@ -71,7 +105,9 @@ const App = () => {
   return (
     <Router>
       <ToastContainer className='' autoClose={3500} />
-      <AppRoutes />
+      <FavoritesProvider>
+        <AppRoutes />
+      </FavoritesProvider>
     </Router>
   );
 };

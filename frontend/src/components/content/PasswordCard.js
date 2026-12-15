@@ -1,6 +1,7 @@
 /** @format */
 
 import React from "react";
+import FavoriteButton from "./FavoriteButton";
 import { Link } from "react-router-dom";
 import {
   ChevronDoubleUpIcon,
@@ -51,6 +52,7 @@ const PasswordCard = ({ password, backgroundLocation, compact = false }) => {
             </div>
           </div>
           <div className='flex flex-shrink-0 justify-end gap-2 sm:ml-auto'>
+            <FavoriteButton itemKey={`password:${id}`} label={password.url} compact />
             <a
               href={siteHref}
               className={`${compactActionClassName} ${actionHoverClassNames.open}`}
@@ -87,7 +89,8 @@ const PasswordCard = ({ password, backgroundLocation, compact = false }) => {
       <div className='absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-300 via-orange-300 to-sky-300 opacity-0 transition duration-200 group-hover:opacity-100' />
       <div className='absolute inset-y-0 right-0 w-px bg-gradient-to-b from-sky-300 via-cyan-200 to-amber-200 opacity-0 transition duration-200 group-hover:opacity-100' />
 
-      <div className='mb-4 flex justify-end gap-2 sm:absolute sm:right-5 sm:top-5 sm:mb-0'>
+      <div className='mb-4 flex justify-end gap-2'>
+        <FavoriteButton itemKey={`password:${id}`} label={password.url} />
         <a
           href={siteHref}
           className={`${appActionIconButtonClassName} ${actionHoverClassNames.open}`}
@@ -119,7 +122,7 @@ const PasswordCard = ({ password, backgroundLocation, compact = false }) => {
           size={56}
           className='h-16 w-16 flex-shrink-0 rounded-[1.35rem] bg-white p-3 object-contain ring-1 ring-slate-200 shadow-sm'
         />
-        <div className='min-w-0 flex-1 sm:pr-28'>
+        <div className='min-w-0 flex-1'>
           <p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500'>
             Website
           </p>
@@ -147,7 +150,7 @@ const PasswordCard = ({ password, backgroundLocation, compact = false }) => {
         <span className='inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-700'>
           Password
         </span>
-        <span className='text-sm text-slate-500'>Ready in one click</span>
+        <span className='text-sm text-slate-500'>Demo item</span>
       </div>
     </article>
   );

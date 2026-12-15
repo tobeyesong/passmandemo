@@ -1,6 +1,7 @@
 /** @format */
 
 import React from "react";
+import FavoriteButton from "./FavoriteButton";
 import { Link } from "react-router-dom";
 import {
   DocumentTextIcon,
@@ -42,6 +43,7 @@ const NoteCard = ({ note, backgroundLocation, compact = false }) => {
             </div>
           </div>
           <div className='flex flex-shrink-0 justify-end gap-2 sm:ml-auto'>
+            <FavoriteButton itemKey={`note:${id}`} label={note.title} compact />
             <Link
               to={`/note/${id}/edit`}
               state={{ backgroundLocation }}
@@ -71,7 +73,8 @@ const NoteCard = ({ note, backgroundLocation, compact = false }) => {
       <div className='absolute inset-x-0 top-0 h-px bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-200 opacity-0 transition duration-200 group-hover:opacity-100' />
       <div className='absolute inset-y-0 right-0 w-px bg-gradient-to-b from-amber-200 via-cyan-200 to-sky-300 opacity-0 transition duration-200 group-hover:opacity-100' />
 
-      <div className='mb-4 flex justify-end gap-2 sm:absolute sm:right-5 sm:top-5 sm:mb-0'>
+      <div className='mb-4 flex justify-end gap-2'>
+        <FavoriteButton itemKey={`note:${id}`} label={note.title} />
         <Link
           to={`/note/${id}/edit`}
           state={{ backgroundLocation }}
@@ -96,7 +99,7 @@ const NoteCard = ({ note, backgroundLocation, compact = false }) => {
           style={appCardStyle}>
           <DocumentTextIcon className='h-8 w-8' aria-hidden='true' />
         </div>
-        <div className='min-w-0 flex-1 sm:pr-24'>
+        <div className='min-w-0 flex-1'>
           <p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500'>
             Secure note
           </p>
@@ -117,7 +120,7 @@ const NoteCard = ({ note, backgroundLocation, compact = false }) => {
         <span className='inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-700'>
           Note
         </span>
-        <span className='text-sm text-slate-500'>Quick reference</span>
+        <span className='text-sm text-slate-500'>Demo item</span>
       </div>
     </article>
   );

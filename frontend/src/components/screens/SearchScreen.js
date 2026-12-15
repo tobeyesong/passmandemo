@@ -1,318 +1,302 @@
 /** @format */
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { SearchIcon, StarIcon, XIcon } from "@heroicons/react/outline";
 import Sidebar from "../navbar/Sidebar";
-import Loader from "../Loader";
-import {
-  ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon,
-  DocumentTextIcon,
-  FingerPrintIcon,
-  HomeIcon,
-  PaperClipIcon,
-} from "@heroicons/react/outline";
-import algoliasearch from "algoliasearch";
-import {
-  InstantSearch,
-  SearchBox,
-  Index,
-  connectHits,
-} from "react-instantsearch-dom";
+import SearchBar from "../navbar/SearchBar";
 import { useNotesQuery } from "../../hooks/useNotes";
 import { usePasswordsQuery } from "../../hooks/usePasswords";
 import useDesktopSidebarState from "../../hooks/useDesktopSidebarState";
+import useCollectionDensity from "../../hooks/useCollectionDensity";
+import useFavorites from "../../hooks/useFavorites";
+import { indexVault, searchVault } from "../../lib/vaultSearch";
 import {
   AppBackdrop,
-  AppClosingAction,
   AppDashedEmptyState,
-  AppMetaNote,
+  AppLoader,
   AppPanel,
+  AppSecondaryLink,
   AppSectionHeader,
-  appActionButtonStyle,
-  appInsetStyle,
   appPageStyle,
-  appSearchFieldStyle,
+  classNames,
 } from "../app/appTheme";
-import DensityToggle from "../app/DensityToggle";
 import PasswordCard from "../content/PasswordCard";
 import NoteCard from "../content/NoteCard";
 
-const searchClient = algoliasearch(
-  "BC38Z1AKHU",
-  "802e2ce9797af17219da6526ac4502ba"
-);
-const passwordIndex = searchClient.initIndex("passwordDemo");
-const noteIndex = searchClient.initIndex("noteDemo");
+const PAGE_SIZE = 24;
 
-const SearchHits = connectHits(({ hits, renderHit, emptyState }) => {
-  if (!hits.length) {
-    return emptyState;
-  }
-
-  return (
-    <ul className='grid min-w-0 gap-5'>
-      {hits.map((hit) => (
-        <li key={hit.objectID || hit._id} className='m-0 min-w-0 list-none'>
-          {renderHit(hit)}
-        </li>
-      ))}
-    </ul>
-  );
-});
-
-const SearchScreen = () => {
+const SearchScreen = ({ favoritesOnly = false }) => {
   const location = useLocation();
+  const input = useRef(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useDesktopSidebarState();
-  const [density, setDensity] = useState("compact");
-  const {
-    data: passwordResults = [],
-    isLoading: passwordsLoading,
-    error: passwordsError,
-  } = usePasswordsQuery();
-  const {
-    data: noteResults = [],
-    isLoading: notesLoading,
-    error: notesError,
-  } = useNotesQuery();
-
-  const passwords = useMemo(
-    () =>
-      passwordResults.map((password) => ({
-        ...password,
-        objectID: password._id,
-      })),
-    [passwordResults]
+  const [density, setDensity] = useCollectionDensity(
+    "passman.searchDensity",
+    "compact"
   );
-  const notes = useMemo(
-    () =>
-      noteResults.map((note) => ({
-        ...note,
-        objectID: note._id,
-      })),
-    [noteResults]
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState("all");
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const { favorites, sessionOnly } = useFavorites();
+  const passwords = usePasswordsQuery();
+  const notes = useNotesQuery();
+  const loading = passwords.isLoading || notes.isLoading;
+  const error = passwords.error || notes.error;
+
+  const deferredQuery = useDeferredValue(query);
+  const entries = useMemo(
+    () => indexVault(passwords.data || [], notes.data || []),
+    [passwords.data, notes.data]
   );
-  const loading = passwordsLoading || notesLoading;
-  const error = passwordsError || notesError;
+  const matches = useMemo(
+    () => searchVault(entries, deferredQuery, favorites, favoritesOnly),
+    [entries, deferredQuery, favorites, favoritesOnly]
+  );
+  const results =
+    type === "all" ? matches : matches.filter((entry) => entry.type === type);
+  const passwordCount = matches.filter(
+    (entry) => entry.type === "password"
+  ).length;
+  const filters = [
+    ["all", "All", matches.length],
+    ["password", "Passwords", passwordCount],
+    ["note", "Notes", matches.length - passwordCount],
+  ];
+  const noStars =
+    favoritesOnly && !entries.some(({ key }) => favorites.has(key));
+  const empty = noStars || !entries.length;
+  const compact = density === "compact";
 
-  useEffect(() => {
-    if (passwords.length > 0) {
-      passwordIndex
-        .saveObjects(passwords)
-        .catch((indexError) =>
-          console.error("Error indexing passwords:", indexError)
-        );
-    }
-  }, [passwords]);
+  const changeQuery = (value) => {
+    setQuery(value);
+    setLimit(PAGE_SIZE);
+  };
 
-  useEffect(() => {
-    if (notes.length > 0) {
-      noteIndex
-        .saveObjects(notes)
-        .catch((indexError) => console.error("Error indexing notes:", indexError));
-    }
-  }, [notes]);
+  const reset = () => {
+    changeQuery("");
+    setType("all");
+    input.current.focus();
+  };
 
-  if (loading) {
-    return (
-      <div className='relative flex h-screen overflow-hidden' style={appPageStyle}>
-        <AppBackdrop />
-        <div className='relative z-10 flex flex-1 items-center justify-center px-4'>
-          <Loader />
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className='relative flex h-screen overflow-hidden' style={appPageStyle}>
-        <AppBackdrop />
-        <div className='relative z-10 flex flex-1 items-center justify-center px-4'>
-          <AppPanel className='max-w-xl px-6 py-8 sm:px-8'>
-            <AppSectionHeader
-              eyebrow='Load Error'
-              title='Search is unavailable'
-              description={error.message}
-            />
-          </AppPanel>
-        </div>
-      </div>
-    );
-  }
+  const label = favoritesOnly ? "Search favorites" : "Search the vault";
+  const searchField = (
+    <div className='flex items-center gap-3 rounded-[1.5rem] bg-slate-100 px-4 py-3 ring-slate-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-amber-400'>
+      <SearchIcon
+        className='h-5 w-5 shrink-0 text-amber-700'
+        aria-hidden='true'
+      />
+      <input
+        ref={input}
+        id='vault-search'
+        aria-label={label}
+        role='searchbox'
+        autoFocus={!favoritesOnly}
+        autoComplete='off'
+        spellCheck={false}
+        placeholder={
+          favoritesOnly ? label : "Search sites, usernames, and notes"
+        }
+        value={query}
+        onChange={(event) => changeQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") reset();
+        }}
+        className='min-w-0 flex-1 border-0 bg-transparent py-1 text-base text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-0'
+      />
+      {query && (
+        <button
+          type='button'
+          aria-label='Clear search'
+          onClick={() => {
+            changeQuery("");
+            input.current.focus();
+          }}
+          className='rounded-full p-1 text-slate-600 hover:bg-slate-200'>
+          <XIcon className='h-5 w-5' aria-hidden='true' />
+        </button>
+      )}
+    </div>
+  );
 
   return (
-    <div className='relative flex h-screen overflow-hidden' style={appPageStyle}>
+    <div
+      className='relative flex h-screen overflow-hidden'
+      style={appPageStyle}>
       <AppBackdrop />
       <div className='relative z-10 flex flex-1 overflow-hidden'>
         <Sidebar isCollapsed={isSidebarCollapsed} />
         <div className='flex min-w-0 flex-1 flex-col overflow-hidden'>
-          <InstantSearch indexName='passwordDemo' searchClient={searchClient}>
-            <main className='flex-1 overflow-auto pb-8 pt-6 focus:outline-none'>
-              <div className='grid min-w-0 gap-6 px-4 sm:px-6 lg:px-8'>
-                <AppPanel className='px-6 py-6 sm:px-8 sm:py-8'>
-                  <div className='flex flex-col gap-6'>
-                    <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
-                      <div className='min-w-0 max-w-2xl'>
-                        <p className='text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-700'>
-                          Search The Vault
-                        </p>
-                        <h1 className='mt-3 text-3xl font-semibold tracking-tight text-slate-950'>
-                          Find passwords first, with notes right behind them.
-                        </h1>
-                        <p className='mt-3 text-sm leading-6 text-slate-600'>
-                          Search passwords, notes, and domains from one place,
-                          then act on the matching credential without leaving
-                          the page.
-                        </p>
-                      </div>
-
-                      <div className='flex flex-wrap items-center gap-2 lg:flex-shrink-0 lg:justify-end'>
+          <SearchBar
+            isSidebarCollapsed={isSidebarCollapsed}
+            onSidebarToggle={() => setSidebarCollapsed((current) => !current)}
+            density={density}
+            onDensityChange={setDensity}
+            searchField={searchField}
+          />
+          <main className='flex-1 overflow-auto px-4 pb-8 pt-6 sm:px-6 lg:px-8'>
+            <AppPanel className='px-5 py-6 sm:px-8 sm:py-8'>
+              <AppSectionHeader
+                eyebrow={favoritesOnly ? "Quick access" : "Vault search"}
+                title={favoritesOnly ? "Favorites" : "Find a login or note"}
+                description={
+                  favoritesOnly
+                    ? sessionOnly
+                      ? "Storage is unavailable. Your stars will last until this tab reloads."
+                      : "Star an item to keep it here. Favorites are saved in this browser."
+                    : "Combine words from a site, username, or note. Search runs in your browser and skips password values."
+                }
+                action={
+                  favoritesOnly ? (
+                    <AppSecondaryLink to='/search'>
+                      Search all items
+                    </AppSecondaryLink>
+                  ) : (
+                    <AppSecondaryLink to='/favorites'>
+                      <StarIcon
+                        className='h-5 w-5 text-amber-600'
+                        aria-hidden='true'
+                      />
+                      Favorites
+                    </AppSecondaryLink>
+                  )
+                }
+              />
+              {loading ? (
+                <AppLoader label='Loading vault' />
+              ) : error ? (
+                <div
+                  role='alert'
+                  className='mt-6 rounded-2xl bg-rose-50 p-5 text-rose-900'>
+                  Vault items could not be loaded.
+                  <button
+                    type='button'
+                    className='ml-2 underline'
+                    onClick={() => {
+                      passwords.refetch();
+                      notes.refetch();
+                    }}>
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className='mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5'>
+                    <div
+                      role='group'
+                      aria-label='Filter by type'
+                      className='flex flex-wrap gap-2'>
+                      {filters.map(([value, name, count]) => (
                         <button
                           type='button'
-                          className='hidden h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-300 md:inline-flex'
-                          style={appActionButtonStyle}
-                          onClick={() =>
-                            setSidebarCollapsed((current) => !current)
-                          }>
-                          <span className='sr-only'>
-                            {isSidebarCollapsed
-                              ? "Expand sidebar"
-                              : "Collapse sidebar"}
+                          key={value}
+                          aria-pressed={type === value}
+                          onClick={() => {
+                            setType(value);
+                            setLimit(PAGE_SIZE);
+                          }}
+                          className={classNames(
+                            "inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-amber-400",
+                            type === value
+                              ? "bg-slate-900 text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          )}>
+                          {name}
+                          <span
+                            className={
+                              type === value
+                                ? "text-amber-200"
+                                : "text-slate-500"
+                            }>
+                            {count}
                           </span>
-                          {isSidebarCollapsed ? (
-                            <ChevronDoubleRightIcon
-                              className='h-5 w-5'
-                              aria-hidden='true'
+                        </button>
+                      ))}
+                    </div>
+                    <p
+                      role='status'
+                      className='text-sm text-slate-600 sm:ml-auto'>
+                      {results.length}{" "}
+                      {results.length === 1 ? "result" : "results"}
+                    </p>
+                  </div>
+
+                  {results.length ? (
+                    <ul
+                      className={classNames(
+                        "mt-6 grid min-w-0 grid-cols-1",
+                        compact
+                          ? "gap-3 xl:grid-cols-2"
+                          : "gap-5 lg:grid-cols-2 2xl:grid-cols-3"
+                      )}>
+                      {results.slice(0, limit).map(({ key, type, item }) => (
+                        <li key={key} className='min-w-0'>
+                          {type === "password" ? (
+                            <PasswordCard
+                              password={item}
+                              backgroundLocation={location}
+                              compact={compact}
                             />
                           ) : (
-                            <ChevronDoubleLeftIcon
-                              className='h-5 w-5'
-                              aria-hidden='true'
+                            <NoteCard
+                              note={item}
+                              backgroundLocation={location}
+                              compact={compact}
                             />
                           )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className='mt-6 text-center'>
+                      <AppDashedEmptyState
+                        icon={noStars ? StarIcon : SearchIcon}
+                        title={
+                          noStars
+                            ? "No favorites yet"
+                            : empty
+                            ? "Your vault is empty"
+                            : "No matching items"
+                        }
+                        description={
+                          noStars
+                            ? "Use the star on any login or note to add your first favorite."
+                            : empty
+                            ? "Add a fictional login or note to try search."
+                            : "Try a shorter phrase or switch the item type."
+                        }
+                      />
+                      {empty ? (
+                        <AppSecondaryLink
+                          to={noStars ? "/search" : "/dashboard"}
+                          className='mt-4'>
+                          {noStars ? "Explore the vault" : "Back to dashboard"}
+                        </AppSecondaryLink>
+                      ) : (
+                        <button
+                          type='button'
+                          className='mt-4 text-sm font-semibold text-sky-700 underline'
+                          onClick={reset}>
+                          Reset search
                         </button>
-                        <Link
-                          to='/'
-                          className='inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-full bg-slate-100/90 px-4 text-sm font-medium text-slate-600 transition duration-200 hover:bg-white hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-300'
-                          style={appActionButtonStyle}>
-                          <HomeIcon className='h-5 w-5' aria-hidden='true' />
-                          <span className='truncate'>Dashboard</span>
-                        </Link>
-                        <DensityToggle
-                          density={density}
-                          onChange={setDensity}
-                          className='ml-auto flex-shrink-0 sm:ml-0'
-                        />
-                      </div>
+                      )}
                     </div>
-
-                    <div
-                      className='rounded-[1.75rem] bg-slate-100/90 px-4 py-3'
-                      style={appSearchFieldStyle}>
-                      <SearchBox
-                        className='vault-search'
-                        autoFocus
-                        translations={{
-                          placeholder:
-                            "Search passwords, notes, and domains",
-                        }}
-                      />
+                  )}
+                  {results.length > limit && (
+                    <div className='mt-6 text-center'>
+                      <button
+                        type='button'
+                        className='rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white'
+                        onClick={() =>
+                          setLimit((current) => current + PAGE_SIZE)
+                        }>
+                        Show {Math.min(PAGE_SIZE, results.length - limit)} more
+                      </button>
                     </div>
-
-                    <div
-                      className='flex flex-wrap items-center gap-3 rounded-[1.5rem] bg-slate-50/90 px-4 py-3 text-sm text-slate-600'
-                      style={appInsetStyle}>
-                      <span className='inline-flex items-center rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500'>
-                        Primary Results
-                      </span>
-                      <span className='leading-6'>
-                        Matching credentials appear first so the fastest path
-                        back into an account stays front and center.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className='mt-8 border-t border-slate-200/80 pt-8'>
-                    <AppSectionHeader
-                      eyebrow='Passwords'
-                      title='Matching Credentials'
-                      description='Open, edit, or delete the most relevant credential directly from the results below.'
-                    />
-                    <AppMetaNote className='mt-4'>
-                      Site logos use logo.dev when available. If a logo is
-                      missing, the vault falls back to the site initial.
-                    </AppMetaNote>
-                  </div>
-
-                  <div className='mt-8'>
-                    <Index indexName='passwordDemo'>
-                      <SearchHits
-                        emptyState={
-                          <AppDashedEmptyState
-                            icon={FingerPrintIcon}
-                            title='No passwords match this search'
-                            description='Try another domain, username, or broader keyword to surface more saved credentials.'
-                          />
-                        }
-                        renderHit={(hit) => (
-                          <PasswordCard
-                            password={hit}
-                            backgroundLocation={location}
-                            compact={density === "compact"}
-                          />
-                        )}
-                      />
-                    </Index>
-                  </div>
-                </AppPanel>
-
-                <AppPanel className='bg-slate-50/70 px-6 py-6 ring-slate-200/60 sm:px-8 sm:py-8'>
-                  <AppSectionHeader
-                    eyebrow='Supporting Results'
-                    title='Notes'
-                    description='Matching secure notes follow the credential results so related instructions stay nearby without competing for attention.'
-                  />
-                  <div className='mt-8'>
-                    <Index indexName='noteDemo'>
-                      <SearchHits
-                        emptyState={
-                          <AppDashedEmptyState
-                            icon={DocumentTextIcon}
-                            title='No notes match this search'
-                            description='Try another keyword or broaden the query to bring matching secure notes back into view.'
-                          />
-                        }
-                        renderHit={(hit) => (
-                          <NoteCard
-                            note={hit}
-                            backgroundLocation={location}
-                            compact={density === "compact"}
-                          />
-                        )}
-                      />
-                    </Index>
-                  </div>
-                </AppPanel>
-
-                <AppPanel className='px-6 py-6 sm:px-8 sm:py-8'>
-                  <AppClosingAction
-                    eyebrow='Keep The Vault Current'
-                    title='Did not find the item you expected? Save it now.'
-                    description='If a password or secure note is missing from these results, add it directly so the next search finds it immediately.'
-                    primaryTo='/passwords/add'
-                    primaryState={{ backgroundLocation: location }}
-                    primaryIcon={FingerPrintIcon}
-                    primaryLabel='Add Password'
-                    secondaryTo='/add/note'
-                    secondaryState={{ backgroundLocation: location }}
-                    secondaryIcon={PaperClipIcon}
-                    secondaryLabel='Add Note'
-                  />
-                </AppPanel>
-              </div>
-            </main>
-          </InstantSearch>
+                  )}
+                </>
+              )}
+            </AppPanel>
+          </main>
         </div>
       </div>
     </div>

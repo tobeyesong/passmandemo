@@ -1,6 +1,7 @@
 /** @format */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import useFavorites from "./useFavorites";
 import { toast } from "react-toastify";
 import {
   createNote,
@@ -54,11 +55,13 @@ export const useUpdateNoteMutation = () => {
 };
 
 export const useDeleteNoteMutation = () => {
+  const { toggle } = useFavorites();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteNote,
     onSuccess: (_, id) => {
+      toggle(`note:${id}`, false);
       queryClient.invalidateQueries({ queryKey: noteKeys.all });
       queryClient.removeQueries({ queryKey: noteKeys.detail(id) });
       toast.error("Note Deleted");

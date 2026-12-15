@@ -3,16 +3,6 @@
 import asyncHandler from "express-async-handler";
 import Password from "../models/passwordModel.js";
 
-// Importing the necessary library
-import algoliasearch from "algoliasearch";
-
-// Your Algolia setup
-const searchClient = algoliasearch(
-  "BC38Z1AKHU",
-  "802e2ce9797af17219da6526ac4502ba"
-);
-const passwordIndex = searchClient.initIndex("passwordDemo");
-
 // Fetch all passwords
 // GET /api/passwords
 // private
@@ -64,15 +54,6 @@ const updatePassword = asyncHandler(async (req, res) => {
     password.notes = notes;
     const updatedPassword = await password.save();
 
-    // Update the password in the Algolia index
-    await passwordIndex.partialUpdateObject({
-      objectID: updatedPassword._id.toString(),
-      url: updatedPassword.url,
-      username: updatedPassword.username,
-      sitePassword: updatedPassword.sitePassword,
-      notes: updatedPassword.notes,
-    });
-
     res.json(updatedPassword);
   } else {
     res.status(404);
@@ -88,16 +69,7 @@ const deletePassword = asyncHandler(async (req, res) => {
   if (password) {
     await password.deleteOne();
 
-    // Delete the corresponding index from Algolia
-    try {
-      await passwordIndex.deleteObject(req.params.id);
-      res.json({ message: "Password and corresponding Algolia index removed" });
-    } catch (algoliaError) {
-      res.status(500).json({
-        message: "Password removed, but failed to delete Algolia index",
-        error: algoliaError.message,
-      });
-    }
+    res.json({ message: "Password removed" });
   } else {
     res.status(404);
     throw new Error("Password not found by DELETE.");

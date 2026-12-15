@@ -3,13 +3,10 @@
 import React, { Fragment, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
-  HomeIcon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
   MenuAlt2Icon,
   XIcon,
-  FingerPrintIcon,
-  PaperClipIcon,
 } from "@heroicons/react/outline";
 import { Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
@@ -22,15 +19,7 @@ import {
   classNames,
 } from "../app/appTheme";
 
-const navigation = [
-  { name: "Dashboard", href: "/", icon: HomeIcon },
-  {
-    name: "Passwords",
-    href: "/passwords",
-    icon: FingerPrintIcon,
-  },
-  { name: "Notes", href: "/notes", icon: PaperClipIcon },
-];
+import navigation from "./navigation";
 
 const SearchBar = ({
   isSidebarCollapsed = false,
@@ -38,6 +27,7 @@ const SearchBar = ({
   density = "comfortable",
   onDensityChange = () => {},
   hero = false,
+  searchField,
 }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
@@ -212,15 +202,21 @@ const SearchBar = ({
                   {isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 </span>
                 {isSidebarCollapsed ? (
-                  <ChevronDoubleRightIcon className='h-5 w-5' aria-hidden='true' />
+                  <ChevronDoubleRightIcon
+                    className='h-5 w-5'
+                    aria-hidden='true'
+                  />
                 ) : (
-                  <ChevronDoubleLeftIcon className='h-5 w-5' aria-hidden='true' />
+                  <ChevronDoubleLeftIcon
+                    className='h-5 w-5'
+                    aria-hidden='true'
+                  />
                 )}
               </button>
               <div className='hidden min-w-0 sm:block'>
                 <p
                   className={classNames(
-                  "text-[11px] font-semibold uppercase tracking-[0.24em]",
+                    "text-[11px] font-semibold uppercase tracking-[0.24em]",
                     hero ? "text-white/[0.62]" : "text-slate-500"
                   )}>
                   Workspace
@@ -235,43 +231,52 @@ const SearchBar = ({
               </div>
             </div>
 
-            <Link
-              to='/search'
-              className='order-3 min-w-0 basis-full 2xl:order-2 2xl:flex-1'>
-              <div
-                className={classNames(
-                  "flex items-center gap-3 rounded-[1.5rem] px-4 py-3 text-left transition duration-200",
-                  hero
-                    ? "bg-white/[0.08] text-white hover:bg-white/[0.12]"
-                    : "bg-slate-100/90 hover:bg-white"
-                )}
-                style={searchSurfaceStyle}>
+            {searchField ? (
+              <div className='order-3 min-w-0 basis-full 2xl:order-2 2xl:flex-1'>
+                {searchField}
+              </div>
+            ) : (
+              <Link
+                to='/search'
+                aria-keyshortcuts='Control+k Meta+k'
+                className='order-3 min-w-0 basis-full 2xl:order-2 2xl:flex-1'>
                 <div
                   className={classNames(
-                    "flex h-11 w-11 items-center justify-center rounded-[1rem]",
-                    hero ? "bg-white/10 text-white" : "bg-white text-amber-600"
+                    "flex items-center gap-3 rounded-[1.5rem] px-4 py-3 text-left transition duration-200",
+                    hero
+                      ? "bg-white/[0.08] text-white hover:bg-white/[0.12]"
+                      : "bg-slate-100/90 hover:bg-white"
                   )}
-                  style={actionSurfaceStyle}>
-                  <SearchIcon className='h-5 w-5' aria-hidden='true' />
-                </div>
-                <div className='min-w-0'>
-                  <p
+                  style={searchSurfaceStyle}>
+                  <div
                     className={classNames(
-                      "text-[11px] font-semibold uppercase tracking-[0.24em]",
-                      hero ? "text-white/[0.62]" : "text-slate-500"
-                    )}>
-                    Search The Vault
-                  </p>
-                  <p
-                    className={classNames(
-                      "truncate text-sm",
-                      hero ? "text-white/[0.84]" : "text-slate-700"
-                    )}>
-                    Passwords, notes, domains, and stored context
-                  </p>
+                      "flex h-11 w-11 items-center justify-center rounded-[1rem]",
+                      hero
+                        ? "bg-white/10 text-white"
+                        : "bg-white text-amber-600"
+                    )}
+                    style={actionSurfaceStyle}>
+                    <SearchIcon className='h-5 w-5' aria-hidden='true' />
+                  </div>
+                  <div className='min-w-0'>
+                    <p
+                      className={classNames(
+                        "text-[11px] font-semibold uppercase tracking-[0.24em]",
+                        hero ? "text-white/[0.62]" : "text-slate-500"
+                      )}>
+                      Search The Vault
+                    </p>
+                    <p
+                      className={classNames(
+                        "truncate text-sm",
+                        hero ? "text-white/[0.84]" : "text-slate-700"
+                      )}>
+                      Sites, usernames, notes · Ctrl / ⌘ K
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            )}
 
             {!hero ? (
               <div
