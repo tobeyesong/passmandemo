@@ -1,6 +1,6 @@
 # PassMan Demo
 
-PassMan Demo is a design-focused password vault MVP with a React frontend and an Express + MongoDB backend. The app supports passwords, secure notes, search, seeded demo data, and route-backed modal flows for create and edit actions.
+PassMan Demo is a React portfolio project with a browser-only sample vault and a separate Express + MongoDB workspace for editing fictional records.
 
 ## Highlights
 
@@ -15,11 +15,17 @@ PassMan Demo is a design-focused password vault MVP with a React frontend and an
 
 ## Try the demo
 
+[Open the local dashboard](https://passmandemo.herokuapp.com/dashboard) to browse a fictional photographer’s 8 logins, 6 notes and 3 wallet cards. Try **cloud 0627** in the [wallet](https://passmandemo.herokuapp.com/wallet), then star the result and open **Favorites**. The demo only has four-digit card suffixes. It has no payment functionality. Password examples are fictional public strings.
+
+The root, dashboard, notes, passwords, favorites, search and wallet routes work without a database. They never fetch shared records. Favorites start with one of each kind, remember an intentionally empty list and store only typed IDs in a separate browser preference.
+
 [Explore a sample vault](https://passmandemo.herokuapp.com/tour) without setting up a database. The tour uses the same ranked search and favorite controls as the main app. Its fictional records and stars stay in memory. Select **studio** to compare an exact title with a site prefix and a note body match, or **cafe** to try accent-insensitive search.
 
-Use fictional data only. PassMan is a shared portfolio demo. The editable workspace has no per-user isolation. Anyone using it can open and modify its sample entries. It is unsuitable for storing real credentials.
+Use fictional data only. [The shared editor](https://passmandemo.herokuapp.com/shared/dashboard) has no per-user isolation. Anyone using it can open and modify its sample entries. It is unsuitable for storing real credentials.
 
 The production server serves the tour even when MongoDB is unavailable. Shared API requests return a temporary 503 response until the connection is ready. If a database is configured, initial connection failures retry with a delay that doubles from five seconds to one minute.
+
+### In the shared editor
 
 1. Star a login and a note. Open **Favorites** from the dashboard or sidebar to see them together.
 2. Press **Ctrl+K** or **⌘K** to search all items. Try a site and username together. Use the type buttons to narrow results and **Escape** to clear them.
@@ -27,7 +33,7 @@ The production server serves the tour even when MongoDB is unavailable. Shared A
 
 Search works in memory on the records fetched from the app API. It checks sites, usernames, attached notes, titles, and note bodies. It skips password values. The app no longer sends these records to a separate search index. Only item types and IDs are saved for favorites. When browser storage is unavailable, stars last until the page reloads.
 
-## Screenshots
+## Shared editor screenshots
 
 ### Comfortable Workspace
 

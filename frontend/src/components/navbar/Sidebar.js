@@ -6,11 +6,12 @@ import { Transition } from "@headlessui/react";
 import { NavLink, useLocation } from "react-router-dom";
 import { appSidebarStyle, classNames } from "../app/appTheme";
 
-import navigation from "./navigation";
+import { LockClosedIcon } from "@heroicons/react/outline";
+import defaultNavigation from "./navigation";
 
 const LABEL_REVEAL_DELAY_MS = 180;
 
-const Sidebar = ({ isCollapsed = false }) => {
+const Sidebar = ({ isCollapsed = false, navigation = defaultNavigation }) => {
   const { pathname } = useLocation();
   const [showExpandedLabels, setShowExpandedLabels] = useState(!isCollapsed);
   const shouldRenderExpandedLabels = !isCollapsed && showExpandedLabels;
@@ -52,13 +53,12 @@ const Sidebar = ({ isCollapsed = false }) => {
               isCollapsed ? "justify-center" : "gap-3"
             )}>
             <div className='flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[1.2rem] bg-white text-slate-950 shadow-[0_12px_30px_rgba(15,23,42,0.18)]'>
-              <img
+              <LockClosedIcon
                 className={classNames(
                   "h-8 w-auto transform-gpu transition-transform duration-700 ease-in-out",
                   isCollapsed ? "rotate-180" : "rotate-[360deg]"
                 )}
-                src='https://media.publit.io/file/noun_vault_3097826-2.svg'
-                alt='PassMan'
+                aria-hidden='true'
               />
             </div>
             <div
@@ -76,7 +76,7 @@ const Sidebar = ({ isCollapsed = false }) => {
                 leaveFrom='translate-x-0 opacity-100'
                 leaveTo='translate-x-0 opacity-0'>
                 <p className='text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200'>
-                  Secure Vault
+                  Demo Vault
                 </p>
                 <p className='mt-1 truncate text-lg font-semibold text-white'>
                   PassMan

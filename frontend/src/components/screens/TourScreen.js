@@ -46,7 +46,7 @@ const samples = indexVault(
   ]
 );
 
-const SampleVault = () => {
+const SampleVault = ({ shared }) => {
   const [query, setQuery] = useState("studio");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const { favorites } = useFavorites();
@@ -84,7 +84,7 @@ const SampleVault = () => {
           <Link
             to='/dashboard'
             className='inline-flex items-center gap-2 text-sm font-semibold text-sky-800 hover:underline'>
-            Open shared demo{" "}
+            {shared ? "Open shared demo" : "Explore full demo"}{" "}
             <ArrowRightIcon aria-hidden='true' className='h-4 w-4' />
           </Link>
         </header>
@@ -245,9 +245,9 @@ const SampleVault = () => {
   );
 };
 
-const TourScreen = () => (
+const TourScreen = ({ shared }) => (
   <FavoritesProvider memoryOnly>
-    <SampleVault />
+    <SampleVault shared={shared} />
   </FavoritesProvider>
 );
 

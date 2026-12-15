@@ -7,7 +7,7 @@ const normalize = (value = "") =>
     .toLowerCase();
 
 // Whitelist the fields in the in-memory index. Password values never participate.
-export const indexVault = (passwords, notes) => [
+export const indexVault = (passwords, notes, wallet = []) => [
   ...passwords.map((item) => ({
     key: `password:${item._id}`,
     type: "password",
@@ -19,6 +19,14 @@ export const indexVault = (passwords, notes) => [
     type: "note",
     item,
     fields: [item.title, item.caption].map(normalize),
+  })),
+  ...wallet.map((item) => ({
+    key: `wallet:${item._id}`,
+    type: "wallet",
+    item,
+    fields: [item.title, item.issuer, item.lastFour, item.description].map(
+      normalize
+    ),
   })),
 ];
 
@@ -35,7 +43,11 @@ const scoreTerm = (fields, term) => {
 // For an already matched entry, show which fields contributed to its rank.
 export const matchReasons = ({ type, fields }, query) => {
   const names =
-    type === "note" ? ["Title", "Note text"] : ["Site", "Username", "Notes"];
+    type === "wallet"
+      ? ["Title", "Issuer", "Last four", "Description"]
+      : type === "note"
+      ? ["Title", "Note text"]
+      : ["Site", "Username", "Notes"];
   const reasons = queryTerms(query).map((term) => {
     switch (scoreTerm(fields, term)) {
       case 8:

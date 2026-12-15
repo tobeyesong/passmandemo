@@ -3,6 +3,7 @@
 import React, { Fragment, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
+  LockClosedIcon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
   MenuAlt2Icon,
@@ -19,7 +20,7 @@ import {
   classNames,
 } from "../app/appTheme";
 
-import navigation from "./navigation";
+import defaultNavigation from "./navigation";
 
 const SearchBar = ({
   isSidebarCollapsed = false,
@@ -27,6 +28,7 @@ const SearchBar = ({
   density = "comfortable",
   onDensityChange = () => {},
   hero = false,
+  navigation = defaultNavigation,
   searchField,
 }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -101,15 +103,11 @@ const SearchBar = ({
                 <div className='flex items-start gap-3'>
                   <div className='group flex min-w-0 flex-1 items-center gap-3 rounded-[1.75rem] bg-white/5 p-3 ring-1 ring-white/10'>
                     <div className='flex h-12 w-12 items-center justify-center rounded-[1.2rem] bg-white text-slate-950 shadow-[0_12px_30px_rgba(15,23,42,0.18)]'>
-                      <img
-                        className='h-8 w-auto transition-transform duration-700 ease-out motion-safe:group-hover:animate-spin'
-                        src='https://media.publit.io/file/noun_vault_3097826-2.svg'
-                        alt='PassMan'
-                      />
+                      <LockClosedIcon className='h-7 w-7' aria-hidden='true' />
                     </div>
                     <div className='min-w-0'>
                       <p className='text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200'>
-                        Secure Vault
+                        Demo Vault
                       </p>
                       <p className='mt-1 truncate text-lg font-semibold text-white'>
                         PassMan

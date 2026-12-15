@@ -22,6 +22,8 @@ import AddNoteModal from "./components/modal/AddNoteModal";
 import DeleteNoteModal from "./components/modal/DeleteNoteModal";
 import EditNoteModal from "./components/modal/EditNoteModal";
 
+import DemoScreen from "./components/screens/DemoScreen";
+import { demoFavorites } from "./lib/demoVault";
 import SearchScreen from "./components/screens/SearchScreen";
 import TourScreen from "./components/screens/TourScreen";
 
@@ -102,25 +104,38 @@ const AppRoutes = () => {
   );
 };
 
-export const VaultRoutes = () => (
+export const VaultRoutes = ({ shared = false }) => (
   <Routes>
-    <Route path='/tour' element={<TourScreen />} />
+    <Route path='/tour' element={<TourScreen shared={shared} />} />
     <Route
       path='*'
       element={
-        <FavoritesProvider>
-          <AppRoutes />
-        </FavoritesProvider>
+        shared ? (
+          <FavoritesProvider>
+            <AppRoutes />
+          </FavoritesProvider>
+        ) : (
+          <FavoritesProvider
+            storageKey='passman.sample.favorites.v1'
+            defaults={demoFavorites}>
+            <DemoScreen />
+          </FavoritesProvider>
+        )
       }
     />
   </Routes>
 );
 
-const App = () => (
-  <Router>
-    <ToastContainer className='' autoClose={3500} />
-    <VaultRoutes />
-  </Router>
-);
+// Cross this boundary only via a full document navigation. All shared CRUD
+// links, including modal background locations, stay under the same basename.
+const App = () => {
+  const shared = /^\/shared(?:\/|$)/.test(window.location.pathname);
+  return (
+    <Router basename={shared ? "/shared" : "/"}>
+      <ToastContainer className='' autoClose={3500} />
+      <VaultRoutes shared={shared} />
+    </Router>
+  );
+};
 
 export default App;

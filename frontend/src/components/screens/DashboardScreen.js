@@ -110,6 +110,12 @@ const DashboardScreen = () => {
                 </div>
                 <p className='mt-4 max-w-2xl text-sm leading-6 text-white/[0.62]'>
                   This is a shared demo. Use fictional data only.{" "}
+                  <a
+                    href='/dashboard'
+                    className='font-semibold text-white underline underline-offset-4 hover:text-amber-200'>
+                    Return to local demo
+                  </a>
+                  {" · "}
                   <Link
                     to='/tour'
                     className='font-semibold text-white underline underline-offset-4 hover:text-amber-200'>
